@@ -1,0 +1,105 @@
+{
+  "info": {
+    "name": "User Story → Test Case Generator",
+    "description": "Langflow flow that converts User Stories into exhaustive test cases using Groq LLM + ISTQB methodology. Import into Postman, update the variables, and run.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "LANGFLOW_BASE_URL",
+      "value": "http://localhost:7860",
+      "type": "string"
+    },
+    {
+      "key": "FLOW_ID",
+      "value": "348faf57-0848-417d-998e-ea65bc819fd3",
+      "type": "string"
+    },
+    {
+      "key": "LANGFLOW_API_KEY",
+      "value": "your-langflow-api-key-here",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{LANGFLOW_BASE_URL}}/health",
+          "host": ["{{LANGFLOW_BASE_URL}}"],
+          "path": ["health"]
+        },
+        "description": "Confirm Langflow is running before sending test cases."
+      }
+    },
+    {
+      "name": "Generate Test Cases — Shopping Cart",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-api-key",      "value": "{{LANGFLOW_API_KEY}}" }
+        ],
+        "url": {
+          "raw": "{{LANGFLOW_BASE_URL}}/api/v1/run/{{FLOW_ID}}?stream=false",
+          "host": ["{{LANGFLOW_BASE_URL}}"],
+          "path": ["api", "v1", "run", "{{FLOW_ID}}"],
+          "query": [{ "key": "stream", "value": "false" }]
+        },
+        "body": {
+          "mode": "raw",
+          "options": { "raw": { "language": "json" } },
+          "raw": "{\n  \"output_type\": \"chat\",\n  \"input_type\": \"chat\",\n  \"session_id\": \"shopping-cart-001\",\n  \"input_value\": \"User Story: As a customer, I want to add items to my shopping cart so that I can purchase multiple products in a single transaction.\\n\\nAcceptance Criteria:\\n- Users can add products from the product listing page or product detail page\\n- Cart shows item name, quantity, price, and subtotal\\n- Users can update quantity (1-99) or remove items\\n- Cart persists across browser sessions (logged-in users)\\n- Guest users lose cart after 24 hours of inactivity\\n- Out-of-stock items cannot be added\\n- Maximum 50 unique items per cart\\n- Free shipping threshold: orders over $75\\n- Promo codes can be applied (one per order)\"\n}"
+        },
+        "description": "Generate test cases for the Shopping Cart user story."
+      }
+    },
+    {
+      "name": "Generate Test Cases — Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-api-key",      "value": "{{LANGFLOW_API_KEY}}" }
+        ],
+        "url": {
+          "raw": "{{LANGFLOW_BASE_URL}}/api/v1/run/{{FLOW_ID}}?stream=false",
+          "host": ["{{LANGFLOW_BASE_URL}}"],
+          "path": ["api", "v1", "run", "{{FLOW_ID}}"],
+          "query": [{ "key": "stream", "value": "false" }]
+        },
+        "body": {
+          "mode": "raw",
+          "options": { "raw": { "language": "json" } },
+          "raw": "{\n  \"output_type\": \"chat\",\n  \"input_type\": \"chat\",\n  \"session_id\": \"login-001\",\n  \"input_value\": \"User Story: As a registered user, I want to log in to my account so that I can access my personal data and order history.\\n\\nAcceptance Criteria:\\n- User can log in with email and password\\n- Password field is masked\\n- Show error for invalid credentials\\n- Lock account after 5 failed attempts\\n- Redirect to dashboard on success\\n- Remember me option persists session for 30 days\"\n}"
+        },
+        "description": "Generate test cases for the Login user story."
+      }
+    },
+    {
+      "name": "Generate Test Cases — Custom (Blank Template)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-api-key",      "value": "{{LANGFLOW_API_KEY}}" }
+        ],
+        "url": {
+          "raw": "{{LANGFLOW_BASE_URL}}/api/v1/run/{{FLOW_ID}}?stream=false",
+          "host": ["{{LANGFLOW_BASE_URL}}"],
+          "path": ["api", "v1", "run", "{{FLOW_ID}}"],
+          "query": [{ "key": "stream", "value": "false" }]
+        },
+        "body": {
+          "mode": "raw",
+          "options": { "raw": { "language": "json" } },
+          "raw": "{\n  \"output_type\": \"chat\",\n  \"input_type\": \"chat\",\n  \"session_id\": \"custom-session-001\",\n  \"input_value\": \"User Story: As a <role>, I want to <goal> so that <benefit>.\\n\\nAcceptance Criteria:\\n- <criterion 1>\\n- <criterion 2>\\n- <criterion 3>\"\n}"
+        },
+        "description": "Blank template — replace the input_value with your own user story and acceptance criteria."
+      }
+    }
+  ]
+}

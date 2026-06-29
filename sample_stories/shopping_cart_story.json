@@ -1,0 +1,6 @@
+{
+  "output_type": "chat",
+  "input_type": "chat",
+  "session_id": "shopping-cart-001",
+  "input_value": "User Story: As a customer, I want to add items to my shopping cart so that I can purchase multiple products in a single transaction.\n\nAcceptance Criteria:\n- Users can add products from the product listing page or product detail page\n- Cart shows item name, quantity, price, and subtotal\n- Users can update quantity (1-99) or remove items\n- Cart persists across browser sessions (logged-in users)\n- Guest users lose cart after 24 hours of inactivity\n- Out-of-stock items cannot be added\n- Maximum 50 unique items per cart\n- Free shipping threshold: orders over $75\n- Promo codes can be applied (one per order)"
+}

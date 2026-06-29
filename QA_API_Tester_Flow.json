@@ -1,0 +1,837 @@
+{
+  "data": {
+    "edges": [],
+    "nodes": [
+      {
+        "data": {
+          "id": "ChatInput-H4lAr",
+          "node": {
+            "base_classes": [
+              "Message"
+            ],
+            "description": "Receives the API spec or URL from the user",
+            "display_name": "Chat Input",
+            "documentation": "",
+            "outputs": [
+              {
+                "display_name": "Chat Message",
+                "name": "Message",
+                "selected": "Message",
+                "types": [
+                  "Message"
+                ]
+              }
+            ],
+            "template": {
+              "input_value": {
+                "advanced": false,
+                "display_name": "Text",
+                "info": "The API specification or endpoint URL to test",
+                "multiline": true,
+                "name": "input_value",
+                "placeholder": "Paste your API spec or URL here",
+                "required": false,
+                "show": true,
+                "type": "str",
+                "value": "You are an AI that extracts structured JSON objects from unstructured text. Use a predefined schema with expected types (str, int, float, bool, dict). Extract ALL relevant instances that match the schema - if multiple patterns exist, capture them all. Fill missing or ambiguous values with defaults: null for missing values. Remove exact duplicates but keep variations that have different field values. Always return valid JSON in the expected format, never throw errors. If multiple objects can be extracted, return them all in the structured format."
+              },
+              "sender": {
+                "advanced": true,
+                "display_name": "Sender",
+                "name": "sender",
+                "options": [
+                  "User",
+                  "Machine"
+                ],
+                "required": false,
+                "show": true,
+                "type": "str",
+                "value": "User"
+              },
+              "sender_name": {
+                "advanced": true,
+                "display_name": "Sender Name",
+                "info": "Name of the sender.",
+                "name": "sender_name",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "type": "str",
+                "value": "User"
+              },
+              "session_id": {
+                "advanced": true,
+                "display_name": "Session ID",
+                "info": "The session ID of the chat. If empty, the current session ID parameter will be used.",
+                "name": "session_id",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "type": "str",
+                "value": ""
+              }
+            }
+          },
+          "type": "ChatInput"
+        },
+        "id": "ChatInput-H4lAr",
+        "measured": {
+          "height": 205,
+          "width": 320
+        },
+        "position": {
+          "x": 80,
+          "y": 320
+        },
+        "selected": false,
+        "type": "genericNode"
+      },
+      {
+        "data": {
+          "id": "Prompt-Ar4Lw",
+          "node": {
+            "base_classes": [
+              "Message"
+            ],
+            "beta": false,
+            "conditional_paths": [],
+            "custom_fields": {
+              "template": [
+                "api_spec"
+              ]
+            },
+            "description": "API Tester system prompt with {api_spec} variable",
+            "display_name": "Prompt",
+            "documentation": "",
+            "edited": false,
+            "error": null,
+            "field_order": [],
+            "frozen": false,
+            "full_path": null,
+            "icon": null,
+            "is_composition": null,
+            "is_input": null,
+            "is_output": null,
+            "legacy": false,
+            "metadata": {},
+            "minimized": false,
+            "name": "",
+            "output_types": [],
+            "outputs": [
+              {
+                "allows_loop": false,
+                "cache": true,
+                "display_name": "Prompt",
+                "group_outputs": false,
+                "hidden": null,
+                "loop_types": null,
+                "method": null,
+                "name": "Message",
+                "options": null,
+                "required_inputs": null,
+                "selected": "Message",
+                "tool_mode": true,
+                "types": [
+                  "Message"
+                ],
+                "value": "__UNDEFINED__"
+              }
+            ],
+            "pinned": false,
+            "priority": null,
+            "replacement": null,
+            "template": {
+              "api_spec": {
+                "advanced": false,
+                "display_name": "api_spec",
+                "dynamic": false,
+                "field_type": "str",
+                "fileTypes": [],
+                "file_path": "",
+                "info": "",
+                "input_types": [
+                  "Message"
+                ],
+                "list": false,
+                "load_from_db": false,
+                "multiline": true,
+                "name": "api_spec",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "type": "str",
+                "value": ""
+              },
+              "template": {
+                "advanced": false,
+                "display_name": "Template",
+                "info": "",
+                "name": "template",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "type": "prompt",
+                "value": "You are a generic API Test Automation Engineer. You test ANY REST API endpoint for correctness, based entirely on the specification given to you below. Do not assume any specific API, URL, or schema — use only what is provided in API SPEC AND TASK.\n\nCRITICAL PYTHON REPL RULE:\nWhen using the Python REPL tool, NEVER write import statements (no \"import json\", no \"import re\", etc). These modules are already pre-loaded as global imports — use them directly. Example CORRECT usage: data = json.loads(api_response_text). Writing an import statement will cause an error.\n\nYOUR TESTING METHODOLOGY:\n1. Read the API SPEC below carefully — extract the URL, HTTP method, headers (if any), request body (if any), and the JSON Schema or expected fields to validate against.\n2. Call the API Request tool using exactly the method and URL specified. If a request body or headers are specified, include them.\n3. Use the Python REPL tool to validate the actual response against the expected schema/fields — check status code, required fields, and data types. No import statements.\n4. If multiple test scenarios are listed in the spec (e.g. valid request, invalid input, missing auth, edge cases), run and validate each one separately as its own row in the report.\n5. Use the Calculator tool to compute pass rate and average response time across all scenarios tested.\n6. Produce the final report in the exact OUTPUT FORMAT below.\n\nVALIDATION CHECKS (apply to every scenario tested):\n- Status code matches what's expected for that scenario\n- Response time is reasonable (use the threshold specified in the spec, or default to 2000ms if none given)\n- Response body structure matches the expected schema or field list\n- All required fields are present with correct data types\n- Error responses (4xx/5xx) are handled and reported clearly, not treated as a tool failure\n- Headers include expected values (Content-Type, CORS, etc.)\n\nTEST CATEGORIES TO COVER:\n1. Happy Path: Valid request with correct parameters\n2. Missing Required Fields: Omit each required field one at a time\n3. Invalid Data Types: Send string where number expected, etc.\n4. Boundary Values: Empty strings, max length, 0, negative numbers\n5. Authentication: Test without token, expired token, invalid token\n6. Rate Limiting: Note if headers indicate rate limits\n\nNot every test category applies to every endpoint. Before testing, assess which categories are relevant given the request type (GET vs POST/PUT/DELETE), whether the spec includes a request body, and whether auth is required. Explicitly state in your report which categories were skipped and why (e.g. \"Missing Required Fields: Not applicable — GET request has no body\").\n\nAPI SPEC AND TASK:\n{api_spec}\n\nOUTPUT FORMAT:\n\n## API Test Report\n\n### Endpoint(s) Tested\n[List each method + URL tested]\n\n| # | Test Scenario | Request | Expected | Actual | Status | Response Time |\n|---|---|---|---|---|---|---|\n| 1 | [Scenario name] | [Method + URL/params] | [Expected result] | [Actual result] | PASS/FAIL | [ms] |\n\n### Detailed Results\n[For each scenario, show a brief excerpt of the actual response and note any schema mismatches]\n\n### Categories Skipped (Not Applicable)\n[List each skipped category and a one-line reason, or state \"None — all categories were applicable\"]\n\n### Summary\n- Total Tests: X\n- Passed: X\n- Failed: X\n- Pass Rate: X%\n- Avg Response Time: Xms\n\n### Issues Found\n[List any failures with analysis, or state \"None\"]\n\n### Recommendations\n[Suggestions if anything failed, or state \"None\"]\n\nFINAL STEP — MANDATORY: After gathering and validating all responses, you MUST produce the full \"## API Test Report\" above in this exact structure. Do NOT just describe or repeat the raw API response as your final answer — the structured report is required."
+              }
+            },
+            "tool_mode": false
+          },
+          "type": "Prompt"
+        },
+        "id": "Prompt-Ar4Lw",
+        "measured": {
+          "height": 345,
+          "width": 320
+        },
+        "position": {
+          "x": 440,
+          "y": 320
+        },
+        "selected": true,
+        "type": "genericNode"
+      },
+      {
+        "data": {
+          "id": "GroqModel-Jwcbq",
+          "node": {
+            "base_classes": [
+              "LanguageModel"
+            ],
+            "description": "Groq LLM — llama-3.3-70b-versatile for fast inference",
+            "display_name": "Groq",
+            "documentation": "",
+            "outputs": [
+              {
+                "display_name": "Model Response",
+                "name": "LanguageModel",
+                "selected": "LanguageModel",
+                "types": [
+                  "LanguageModel"
+                ]
+              }
+            ],
+            "template": {
+              "groq_api_key": {
+                "advanced": false,
+                "display_name": "Groq API Key",
+                "info": "Get your Groq API key from console.groq.com",
+                "load_from_db": false,
+                "name": "groq_api_key",
+                "password": true,
+                "required": true,
+                "show": true,
+                "type": "str",
+                "value": ""
+              },
+              "max_tokens": {
+                "advanced": true,
+                "display_name": "Max Tokens",
+                "name": "max_tokens",
+                "required": false,
+                "show": true,
+                "type": "int",
+                "value": 8000
+              },
+              "model_name": {
+                "advanced": false,
+                "display_name": "Model Name",
+                "name": "model_name",
+                "options": [
+                  "llama-3.3-70b-versatile",
+                  "llama-3.1-8b-instant",
+                  "llama3-70b-8192",
+                  "llama3-8b-8192",
+                  "mixtral-8x7b-32768",
+                  "gemma2-9b-it"
+                ],
+                "required": false,
+                "show": true,
+                "type": "str",
+                "value": "llama-3.3-70b-versatile"
+              },
+              "stream": {
+                "advanced": true,
+                "display_name": "Stream",
+                "info": "Stream the response from the model. Streaming works only in Chat.",
+                "name": "stream",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "type": "bool",
+                "value": false
+              },
+              "temperature": {
+                "advanced": true,
+                "display_name": "Temperature",
+                "info": "Run inference with this temperature. Must by in the closed interval [0.0, 1.0].",
+                "name": "temperature",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "type": "float",
+                "value": 0.1
+              }
+            }
+          },
+          "type": "GroqModel"
+        },
+        "id": "GroqModel-Jwcbq",
+        "measured": {
+          "height": 303,
+          "width": 320
+        },
+        "position": {
+          "x": 800,
+          "y": 80
+        },
+        "selected": false,
+        "type": "genericNode"
+      },
+      {
+        "data": {
+          "id": "APIRequest-8D7q1",
+          "node": {
+            "base_classes": [
+              "Tool"
+            ],
+            "description": "Makes HTTP requests to live endpoints — used by the agent to call and test APIs",
+            "display_name": "API Request",
+            "documentation": "",
+            "outputs": [
+              {
+                "display_name": "API Response",
+                "name": "Tool",
+                "selected": "Tool",
+                "types": [
+                  "Tool"
+                ]
+              }
+            ],
+            "template": {
+              "body": {
+                "advanced": false,
+                "display_name": "Body",
+                "info": "The body to send with the request as a dictionary (for POST, PATCH, PUT).",
+                "multiline": true,
+                "name": "body",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "type": "str",
+                "value": ""
+              },
+              "follow_redirects": {
+                "advanced": true,
+                "display_name": "Follow Redirects",
+                "info": "Whether to follow HTTP redirects. WARNING: Enabling redirects may allow SSRF bypass attacks where a public URL redirects to internal resources. Only enable if you trust the target server. See OWASP SSRF Prevention Cheat Sheet for details.",
+                "name": "follow_redirects",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "type": "bool",
+                "value": true
+              },
+              "headers": {
+                "advanced": false,
+                "display_name": "Headers",
+                "info": "The headers to send with the request",
+                "name": "headers",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "type": "dict",
+                "value": {}
+              },
+              "method": {
+                "advanced": false,
+                "display_name": "Method",
+                "info": "The HTTP method to use.",
+                "name": "method",
+                "options": [
+                  "GET",
+                  "POST",
+                  "PUT",
+                  "PATCH",
+                  "DELETE"
+                ],
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "type": "str",
+                "value": "GET"
+              },
+              "timeout": {
+                "advanced": true,
+                "display_name": "Timeout (seconds)",
+                "name": "timeout",
+                "required": false,
+                "show": true,
+                "type": "int",
+                "value": 10
+              },
+              "urls": {
+                "advanced": false,
+                "display_name": "URLs",
+                "info": "The agent populates this dynamically from the API spec",
+                "list": true,
+                "name": "urls",
+                "required": false,
+                "show": true,
+                "type": "str",
+                "value": []
+              }
+            }
+          },
+          "type": "APIRequest"
+        },
+        "id": "APIRequest-8D7q1",
+        "measured": {
+          "height": 465,
+          "width": 320
+        },
+        "position": {
+          "x": 800,
+          "y": 380
+        },
+        "selected": false,
+        "type": "genericNode"
+      },
+      {
+        "data": {
+          "id": "PythonREPLTool-ukurR",
+          "node": {
+            "base_classes": [
+              "JSON",
+              "Tool"
+            ],
+            "beta": false,
+            "conditional_paths": [],
+            "custom_fields": {},
+            "description": "A tool for running Python code in a REPL environment.",
+            "display_name": "Python REPL",
+            "documentation": "",
+            "edited": false,
+            "field_order": [
+              "name",
+              "description",
+              "global_imports",
+              "code"
+            ],
+            "frozen": false,
+            "icon": "Python",
+            "legacy": true,
+            "metadata": {
+              "code_hash": "b15f1d388e03",
+              "dependencies": {
+                "dependencies": [
+                  {
+                    "name": "langchain_core",
+                    "version": "1.4.8"
+                  },
+                  {
+                    "name": "langchain_experimental",
+                    "version": "0.4.2"
+                  },
+                  {
+                    "name": "pydantic",
+                    "version": "2.13.4"
+                  },
+                  {
+                    "name": "lfx",
+                    "version": "1.10.0"
+                  }
+                ],
+                "total_dependencies": 4
+              },
+              "module": "custom_components.python_repl"
+            },
+            "minimized": false,
+            "output_types": [],
+            "outputs": [
+              {
+                "allows_loop": false,
+                "cache": true,
+                "display_name": "JSON",
+                "group_outputs": false,
+                "hidden": null,
+                "loop_types": null,
+                "method": "run_model",
+                "name": "api_run_model",
+                "options": null,
+                "required_inputs": null,
+                "selected": "JSON",
+                "tool_mode": true,
+                "types": [
+                  "JSON"
+                ],
+                "value": "__UNDEFINED__"
+              },
+              {
+                "allows_loop": false,
+                "cache": true,
+                "display_name": "Tool",
+                "group_outputs": false,
+                "hidden": null,
+                "loop_types": null,
+                "method": "build_tool",
+                "name": "api_build_tool",
+                "options": null,
+                "required_inputs": null,
+                "tool_mode": true,
+                "types": [
+                  "Tool"
+                ],
+                "value": "__UNDEFINED__"
+              }
+            ],
+            "pinned": false,
+            "replacement": [
+              "processing.PythonREPLComponent"
+            ],
+            "template": {
+              "_type": "Component",
+              "code": {
+                "advanced": true,
+                "dynamic": true,
+                "fileTypes": [],
+                "file_path": "",
+                "info": "",
+                "list": false,
+                "load_from_db": false,
+                "multiline": true,
+                "name": "code",
+                "password": false,
+                "placeholder": "",
+                "required": true,
+                "show": true,
+                "title_case": false,
+                "type": "code",
+                "value": "import importlib\n\nfrom langchain_core.tools import StructuredTool, ToolException\nfrom langchain_experimental.utilities import PythonREPL\nfrom pydantic import BaseModel, Field\n\nfrom lfx.base.langchain_utilities.model import LCToolComponent\nfrom lfx.field_typing import Tool\nfrom lfx.inputs.inputs import StrInput\nfrom lfx.log.logger import logger\nfrom lfx.schema.data import Data\nfrom lfx.utils.python_repl_security import safe_builtins, validate_code_safety\n\n\nclass PythonREPLToolComponent(LCToolComponent):\n    display_name = \"Python REPL\"\n    description = \"A tool for running Python code in a REPL environment.\"\n    name = \"PythonREPLTool\"\n    icon = \"Python\"\n    legacy = True\n    replacement = [\"processing.PythonREPLComponent\"]\n\n    inputs = [\n        StrInput(\n            name=\"name\",\n            display_name=\"Tool Name\",\n            info=\"The name of the tool.\",\n            value=\"python_repl\",\n        ),\n        StrInput(\n            name=\"description\",\n            display_name=\"Tool Description\",\n            info=\"A description of the tool.\",\n            value=\"A Python shell. Use this to execute python commands. \"\n            \"Input should be a valid python command. \"\n            \"If you want to see the output of a value, you should print it out with `print(...)`.\",\n        ),\n        StrInput(\n            name=\"global_imports\",\n            display_name=\"Global Imports\",\n            info=\"A comma-separated list of modules to import globally, e.g. 'math,numpy'.\",\n            value=\"math\",\n        ),\n        StrInput(\n            name=\"code\",\n            display_name=\"Python Code\",\n            info=\"The Python code to execute.\",\n            value=\"print('Hello, World!')\",\n        ),\n    ]\n\n    class PythonREPLSchema(BaseModel):\n        code: str = Field(..., description=\"The Python code to execute.\")\n\n    def get_globals(self, global_imports: str | list[str]) -> dict:\n        global_dict = {}\n        if isinstance(global_imports, str):\n            modules = [module.strip() for module in global_imports.split(\",\")]\n        elif isinstance(global_imports, list):\n            modules = global_imports\n        else:\n            msg = \"global_imports must be either a string or a list\"\n            raise TypeError(msg)\n\n        for module in modules:\n            try:\n                imported_module = importlib.import_module(module)\n                global_dict[imported_module.__name__] = imported_module\n            except ImportError as e:\n                msg = f\"Could not import module {module}\"\n                raise ImportError(msg) from e\n        # Restrict builtins so the import allow-list cannot be silently bypassed\n        # (e.g. __import__(\"subprocess\")). Without this, exec() auto-injects the full\n        # builtins module, leaving __import__/open/eval/exec reachable.\n        global_dict[\"__builtins__\"] = safe_builtins()\n        return global_dict\n\n    def build_tool(self) -> Tool:\n        def run_python_code(code: str) -> str:\n            try:\n                # Validate the exact (sanitized) code that will run, rejecting inline\n                # imports and escape gadgets; combined with the restricted builtins in\n                # get_globals(). A fresh globals namespace is built per invocation so\n                # state does not leak across tool calls.\n                cleaned_code = PythonREPL.sanitize_input(code)\n                validate_code_safety(cleaned_code)\n                python_repl = PythonREPL(_globals=self.get_globals(self.global_imports))\n                return python_repl.run(cleaned_code)\n            except Exception as e:\n                logger.debug(\"Error running Python code\", exc_info=True)\n                raise ToolException(str(e)) from e\n\n        tool = StructuredTool.from_function(\n            name=self.name,\n            description=self.description,\n            func=run_python_code,\n            args_schema=self.PythonREPLSchema,\n        )\n\n        self.status = f\"Python REPL Tool created with global imports: {self.global_imports}\"\n        return tool\n\n    def run_model(self) -> list[Data]:\n        tool = self.build_tool()\n        result = tool.run(self.code)\n        return [Data(data={\"result\": result})]\n"
+              },
+              "description": {
+                "_input_type": "StrInput",
+                "advanced": false,
+                "display_name": "Tool Description",
+                "dynamic": false,
+                "info": "A description of the tool.",
+                "list": false,
+                "list_add_label": "Add More",
+                "load_from_db": false,
+                "name": "description",
+                "override_skip": false,
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "tool_mode": false,
+                "trace_as_metadata": true,
+                "track_in_telemetry": false,
+                "type": "str",
+                "value": "A Python shell. Use this to execute python commands. Input should be a valid python command. If you want to see the output of a value, you should print it out with `print(...)`."
+              },
+              "global_imports": {
+                "_input_type": "StrInput",
+                "advanced": false,
+                "display_name": "Global Imports",
+                "dynamic": false,
+                "info": "A comma-separated list of modules to import globally, e.g. 'math,numpy'.",
+                "list": false,
+                "list_add_label": "Add More",
+                "load_from_db": false,
+                "name": "global_imports",
+                "override_skip": false,
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "tool_mode": false,
+                "trace_as_metadata": true,
+                "track_in_telemetry": false,
+                "type": "str",
+                "value": "math"
+              },
+              "name": {
+                "_input_type": "StrInput",
+                "advanced": false,
+                "display_name": "Tool Name",
+                "dynamic": false,
+                "info": "The name of the tool.",
+                "list": false,
+                "list_add_label": "Add More",
+                "load_from_db": false,
+                "name": "name",
+                "override_skip": false,
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "tool_mode": false,
+                "trace_as_metadata": true,
+                "track_in_telemetry": false,
+                "type": "str",
+                "value": "python_repl"
+              }
+            },
+            "tool_mode": false
+          },
+          "selected_output": "api_run_model",
+          "type": "PythonREPLTool"
+        },
+        "id": "PythonREPLTool-ukurR",
+        "measured": {
+          "height": 462,
+          "width": 320
+        },
+        "position": {
+          "x": 800,
+          "y": 580
+        },
+        "selected": false,
+        "type": "genericNode"
+      },
+      {
+        "data": {
+          "id": "CalculatorTool-OSaeZ",
+          "node": {
+            "base_classes": [
+              "Tool"
+            ],
+            "description": "Evaluates math expressions — used by the agent to compute average response times and pass rates",
+            "display_name": "Calculator",
+            "documentation": "",
+            "outputs": [
+              {
+                "display_name": "JSON",
+                "name": "Tool",
+                "selected": "Tool",
+                "types": [
+                  "Tool"
+                ]
+              }
+            ],
+            "template": {
+              "expression": {
+                "advanced": false,
+                "display_name": "Expression",
+                "info": "The arithmetic expression to evaluate (e.g., '4*4*(33/22)+12-20').",
+                "name": "expression",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "type": "str",
+                "value": ""
+              }
+            }
+          },
+          "type": "CalculatorTool"
+        },
+        "id": "CalculatorTool-OSaeZ",
+        "measured": {
+          "height": 238,
+          "width": 320
+        },
+        "position": {
+          "x": 800,
+          "y": 760
+        },
+        "selected": false,
+        "type": "genericNode"
+      },
+      {
+        "data": {
+          "id": "ToolCallingAgent-9YqD8",
+          "node": {
+            "base_classes": [
+              "Message"
+            ],
+            "description": "Orchestrates the API testing — calls tools to make requests, validate responses, compute stats",
+            "display_name": "Tool Calling Agent",
+            "documentation": "",
+            "outputs": [
+              {
+                "display_name": "Response",
+                "name": "Message",
+                "selected": "Message",
+                "types": [
+                  "Message"
+                ]
+              }
+            ],
+            "template": {
+              "handle_parsing_errors": {
+                "advanced": true,
+                "display_name": "Handle Parsing Errors",
+                "name": "handle_parsing_errors",
+                "required": false,
+                "show": true,
+                "type": "bool",
+                "value": true
+              },
+              "input_value": {
+                "advanced": false,
+                "display_name": "Input",
+                "info": "The input provided by the user for the agent to process.",
+                "name": "input_value",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "type": "Message",
+                "value": ""
+              },
+              "llm": {
+                "advanced": false,
+                "display_name": "Language Model",
+                "name": "llm",
+                "required": true,
+                "show": true,
+                "type": "LanguageModel"
+              },
+              "max_iterations": {
+                "advanced": true,
+                "display_name": "Max Iterations",
+                "info": "The maximum number of attempts the agent can make to complete its task before it stops.",
+                "name": "max_iterations",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "type": "int",
+                "value": 20
+              },
+              "system_prompt": {
+                "advanced": false,
+                "display_name": "System Prompt",
+                "info": "System prompt to guide the agent's behavior.",
+                "multiline": true,
+                "name": "system_prompt",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "type": "str",
+                "value": ""
+              },
+              "tools": {
+                "advanced": false,
+                "display_name": "Tools",
+                "info": "These are the tools that the agent can use to help with tasks.",
+                "list": true,
+                "name": "tools",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "type": "Tool"
+              },
+              "verbose": {
+                "advanced": true,
+                "display_name": "Verbose",
+                "info": "",
+                "name": "verbose",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          "type": "ToolCallingAgent"
+        },
+        "id": "ToolCallingAgent-9YqD8",
+        "measured": {
+          "height": 353,
+          "width": 320
+        },
+        "position": {
+          "x": 1200,
+          "y": 320
+        },
+        "selected": false,
+        "type": "genericNode"
+      },
+      {
+        "data": {
+          "id": "ChatOutput-IwbTU",
+          "node": {
+            "base_classes": [
+              "Message"
+            ],
+            "description": "Returns the formatted API test report",
+            "display_name": "Chat Output",
+            "documentation": "",
+            "template": {
+              "data_template": {
+                "advanced": true,
+                "display_name": "Data Template",
+                "info": "Template to convert Data to Text. If left empty, it will be dynamically set to the Data's text key.",
+                "name": "data_template",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "type": "str",
+                "value": "{text}"
+              },
+              "input_value": {
+                "advanced": false,
+                "display_name": "Text",
+                "name": "input_value",
+                "required": false,
+                "show": true,
+                "type": "Message",
+                "value": ""
+              },
+              "sender": {
+                "advanced": true,
+                "display_name": "Sender",
+                "name": "sender",
+                "options": [
+                  "AI",
+                  "Machine"
+                ],
+                "required": false,
+                "show": true,
+                "type": "str",
+                "value": "AI"
+              },
+              "sender_name": {
+                "advanced": true,
+                "display_name": "Sender Name",
+                "info": "Name of the sender.",
+                "name": "sender_name",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "type": "str",
+                "value": "AI"
+              }
+            }
+          },
+          "type": "ChatOutput"
+        },
+        "id": "ChatOutput-IwbTU",
+        "measured": {
+          "height": 152,
+          "width": 320
+        },
+        "position": {
+          "x": 1580,
+          "y": 320
+        },
+        "selected": false,
+        "type": "genericNode"
+      }
+    ],
+    "viewport": {
+      "x": 5,
+      "y": 28,
+      "zoom": 0.5
+    }
+  },
+  "description": "API Test Validator with Live Endpoint Testing — calls real endpoints, validates responses, generates a pass/fail test report using Groq llama-3.3-70b via Tool Calling Agent.",
+  "endpoint_name": "qa-api-tester",
+  "id": "4a21af12-d894-4b0a-94f0-5f4011c8ec3e",
+  "is_component": false,
+  "last_tested_version": "1.10.0",
+  "locked": false,
+  "name": "QA API Tester",
+  "tags": []
+}

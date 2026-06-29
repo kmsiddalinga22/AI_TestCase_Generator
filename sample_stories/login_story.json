@@ -1,0 +1,6 @@
+{
+  "output_type": "chat",
+  "input_type": "chat",
+  "session_id": "login-001",
+  "input_value": "User Story: As a registered user, I want to log in to my account so that I can access my personal data and order history.\n\nAcceptance Criteria:\n- User can log in with email and password\n- Password field is masked\n- Show error for invalid credentials\n- Lock account after 5 failed attempts\n- Redirect to dashboard on success\n- Remember me option persists session for 30 days"
+}
