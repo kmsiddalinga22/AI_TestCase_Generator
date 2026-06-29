@@ -12,11 +12,9 @@
 
 ## What It Does
 
-**AI TestCase Generator** takes a user story (as a `.json` or `.docx` file) and produces a full set of ISTQB-style test cases, categorized by type (Happy Path, Negative, Edge Case, Security, Performance) and priority (P0–P3).
+Upload a user story (`.json` or `.docx`) and get back structured test cases covering Happy Path, Negative, Edge Case, Security, and Performance scenarios — each with preconditions, test data, numbered steps, expected results, and an automation candidacy flag.
 
-The AI reads your acceptance criteria and generates test cases that a senior QA engineer would write — complete with preconditions, test data, numbered steps, expected results, and automation candidacy flags. Results are rendered in expandable cards in the browser and can be exported as a PDF report.
-
-This tool is part of the **AI Tester Blueprint 3.x** curriculum — Chapter: TestResult_Analyzer.
+Results render as expandable cards in the browser, filterable by category and priority (P0–P3), and exportable as a PDF report.
 
 ---
 
