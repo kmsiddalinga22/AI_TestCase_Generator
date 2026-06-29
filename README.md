@@ -12,7 +12,9 @@
 
 ## What It Does
 
-Upload a user story (`.json` or `.docx`) and get back structured test cases covering Happy Path, Negative, Edge Case, Security, and Performance scenarios — each with preconditions, test data, numbered steps, expected results, and an automation candidacy flag.
+Upload a user story (`.json` or `.docx`) and an LLM (Groq, orchestrated via Langflow) reads your acceptance criteria and generates structured test cases covering Happy Path, Negative, Edge Case, Security, and Performance scenarios — each with preconditions, test data, numbered steps, expected results, and an automation candidacy flag.
+
+No prompt engineering required on your end. The AI is pre-configured via a Langflow flow (`QA_API_Tester_Flow.json`) to produce consistent, ISTQB-aligned output every time.
 
 Results render as expandable cards in the browser, filterable by category and priority (P0–P3), and exportable as a PDF report.
 
